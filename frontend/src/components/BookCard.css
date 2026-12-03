@@ -1,0 +1,82 @@
+/* Вся карточка одной книги в каталоге или в разделе «Мои книги». */
+.book-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* Ссылка на страницу книги, оборачивающая обложку в карточке. */
+.cover-link {
+  display: block;
+}
+/* Текстовая часть под обложкой. Занимает свободную высоту карточки. */
+.book-card-copy {
+  padding: 21px 0 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+/* Имя автора над названием книги в карточке. */
+.author-name {
+  color: var(--muted);
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+.book-card h2 {
+  font-size: 1.65rem;
+  margin-bottom: 11px;
+  line-height: 1.25;
+}
+.book-card h2 a:hover {
+  color: var(--accent);
+}
+/* Краткое описание книги под названием в карточке. */
+.book-description {
+  color: #626b69;
+  font-size: 0.875rem;
+  line-height: 1.75;
+  margin-bottom: 23px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Нижняя строка карточки с числом глав и ссылкой на книгу или её редактор. */
+.card-bottom {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  margin-top: auto;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+/* Ссылка «Открыть книгу» или «Редактировать» в нижней строке карточки. */
+.card-bottom .text-link {
+  font-size: 0.8125rem;
+}
+
+@media (width > 540px) {
+  .author-name {
+    letter-spacing: 0.045em;
+  }
+}
+
+@media (max-width: 540px) {
+  .book-card-copy {
+    padding-top: 20px;
+  }
+  .book-card h2 {
+    font-size: 1.8rem;
+  }
+  .book-description {
+    font-size: 0.9375rem;
+  }
+  .card-bottom {
+    font-size: 0.8125rem;
+  }
+  .card-bottom .text-link {
+    font-size: 0.875rem;
+  }
+}

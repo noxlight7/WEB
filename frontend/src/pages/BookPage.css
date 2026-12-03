@@ -1,0 +1,86 @@
+/* Верх страницы книги, где рядом расположены обложка и сведения о книге. */
+.book-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 66px;
+  align-items: center;
+  padding: 8px 0 50px;
+}
+/* Блок рядом с обложкой, в котором собраны название, автор и описание книги. */
+.book-intro h1 {
+  font-size: clamp(2.3rem, 4vw, 3.5rem);
+  margin-bottom: 15px;
+}
+/* Подпись «Авторская книга» над названием книги. */
+.book-intro .eyebrow {
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+/* Имя автора под заголовком на странице книги. */
+.byline {
+  color: var(--accent);
+  margin-bottom: 24px;
+  font-size: 1rem;
+}
+/* Полное описание на странице отдельной книги. */
+.intro-description {
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  color: #606a68;
+  max-width: 630px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Строка с числом глав и датой добавления книги в библиотеку. */
+.book-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 23px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  margin: 24px 0;
+}
+.book-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+/* Раздел «Оглавление» на странице книги. */
+.contents-section {
+  max-width: 850px;
+  margin-left: auto;
+}
+
+@media (max-width: 1100px) {
+  .book-layout {
+    gap: 40px;
+    grid-template-columns: 270px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 800px) {
+  .book-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 30px;
+  }
+  .book-intro h1 {
+    font-size: 2.4rem;
+  }
+  .book-meta {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 540px) {
+  .book-layout {
+    grid-template-columns: 1fr;
+    gap: 30px;
+    padding-bottom: 35px;
+  }
+  .book-intro h1 {
+    font-size: 2.7rem;
+  }
+  .intro-description {
+    font-size: 1rem;
+  }
+}

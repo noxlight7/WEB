@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { booksApi, chaptersApi, errorMessage } from '../api';
 import { useAuth } from '../auth';
 import { BackLink, ErrorNotice, Icon, Loading } from '../components/UI';
+import './ChapterEditor.css';
 
 export default function ChapterEditor() {
   const { bookId, chapterId } = useParams();

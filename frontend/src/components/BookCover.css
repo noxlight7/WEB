@@ -1,0 +1,164 @@
+/* Обложка книги с названием, именем автора и декоративной рамкой. */
+.book-cover {
+  position: relative;
+  min-height: 250px;
+  padding: 24px 30px 27px;
+  background: #d5d9d2;
+  color: #273c40;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #00000008;
+}
+.book-cover:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 12px;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.16;
+}
+.book-cover:after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  left: 21px;
+  bottom: 8px;
+  border: 1px solid currentColor;
+  opacity: 0.16;
+  pointer-events: none;
+}
+/* Мелкая надпись «ПЕРЕПЛЁТ · АВТОРСКАЯ БИБЛИОТЕКА» вверху обложки. */
+.cover-imprint {
+  font-size: 0.625rem;
+  line-height: 1.6;
+  letter-spacing: 0.16em;
+  opacity: 0.75;
+}
+/* Название книги на самой обложке. */
+.cover-title {
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.17;
+  letter-spacing: -0.025em;
+  display: flex;
+  align-items: center;
+  padding: 20px 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+/* Имя автора в нижней части обложки. */
+.cover-author {
+  font-family: var(--serif);
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+}
+/* Короткая декоративная черта в правом нижнем углу обложки. */
+.cover-rule {
+  position: absolute;
+  bottom: 29px;
+  right: 30px;
+  width: 30px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.7;
+}
+/* Светло-зелёная обложка. Классы cover-0…cover-5 задают шесть вариантов расцветки. */
+.cover-0 {
+  background: #d0dcd8;
+  color: #2a484b;
+}
+/* Бежевый вариант обложки. */
+.cover-1 {
+  background: #eadbce;
+  color: #76413b;
+}
+/* Тёмно-синий вариант обложки. */
+.cover-2 {
+  background: #344655;
+  color: #efe8d9;
+}
+/* Светло-оливковый вариант обложки. */
+.cover-3 {
+  background: #dedabf;
+  color: #555938;
+}
+/* Сиреневый вариант обложки. */
+.cover-4 {
+  background: #dcd5dc;
+  color: #514359;
+}
+/* Терракотовый вариант обложки. */
+.cover-5 {
+  background: #a05746;
+  color: #fff0dc;
+}
+/* Увеличенная обложка на странице отдельной книги. */
+.cover-large {
+  min-height: 410px;
+  padding: 30px 35px;
+}
+.cover-large .cover-title {
+  font-size: 2.6rem;
+}
+
+@media (max-width: 1100px) {
+  .book-cover {
+    min-height: 225px;
+    padding: 22px 26px;
+  }
+  .cover-title {
+    font-size: 1.8rem;
+  }
+  .cover-imprint {
+    font-size: 0.5625rem;
+  }
+  .cover-rule {
+    display: none;
+  }
+  .cover-large {
+    min-height: 375px;
+  }
+}
+
+@media (max-width: 800px) {
+  .book-cover {
+    min-height: 250px;
+  }
+  .cover-title {
+    font-size: 2rem;
+  }
+  .cover-large {
+    min-height: 330px;
+  }
+  .cover-large .cover-title {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 540px) {
+  .book-cover {
+    min-height: 260px;
+    padding: 25px 34px;
+  }
+  .cover-title {
+    font-size: 2.5rem;
+    max-width: 270px;
+  }
+  .cover-imprint {
+    font-size: 0.625rem;
+  }
+  .cover-large {
+    min-height: 360px;
+    max-width: 260px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .cover-large .cover-title {
+    font-size: 2.6rem;
+  }
+}

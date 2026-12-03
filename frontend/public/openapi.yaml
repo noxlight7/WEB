@@ -1,0 +1,529 @@
+openapi: 3.0.3
+info:
+  title: Переплёт
+  version: '1.0'
+  description: |
+    API авторской библиотеки. Каталог и главы доступны для чтения всем.
+    Для создания книги выполните POST /auth/login/ с данными своего аккаунта.
+    Браузер сохранит cookie сессии, а Swagger UI добавит X-CSRFToken к изменяющим запросам.
+
+    Для проверки создайте книгу через POST /books/, скопируйте id из ответа 201
+    и используйте его в GET, PUT и DELETE /books/{book_id}/.
+    PUT принимает все редактируемые поля. Удалять и редактировать книгу и главы может её автор.
+    Все маршруты GET также поддерживают HEAD с теми же статусами и заголовками без тела ответа.
+servers:
+  - url: /api/v1
+tags:
+  - name: Аккаунт
+  - name: Книги
+  - name: Главы
+  - name: Читатели
+  - name: Демо
+paths:
+  /auth/csrf/:
+    get:
+      tags: [Аккаунт]
+      summary: Получить CSRF-токен
+      description: Устанавливает cookie csrftoken. После входа или регистрации нужен новый токен.
+      responses:
+        '200':
+          description: Токен для заголовка X-CSRFToken
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [csrfToken]
+                properties:
+                  csrfToken: {type: string}
+  /auth/me/:
+    get:
+      tags: [Аккаунт]
+      summary: Проверить текущую сессию
+      responses:
+        '200':
+          description: 'Профиль пользователя или {"user": null} для гостя'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user]
+                properties:
+                  user:
+                    oneOf:
+                      - $ref: '#/components/schemas/User'
+                      - {type: object, nullable: true, enum: [null]}
+  /auth/register/:
+    post:
+      tags: [Аккаунт]
+      summary: Зарегистрироваться и войти
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Registration'}
+      responses:
+        '201': {$ref: '#/components/responses/Profile'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /auth/login/:
+    post:
+      tags: [Аккаунт]
+      summary: Войти по логину и паролю
+      description: Создаёт сессию Django. Текущий пользователь доступен через GET /auth/me/.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Login'}
+      responses:
+        '200': {$ref: '#/components/responses/Profile'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /auth/logout/:
+    post:
+      tags: [Аккаунт]
+      summary: Завершить сессию
+      responses:
+        '204': {description: Выход выполнен. Тело ответа пустое.}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /books/:
+    get:
+      tags: [Книги]
+      summary: Получить каталог
+      description: Новые книги идут первыми. Параметр mine=1 доступен после входа.
+      parameters:
+        - $ref: '#/components/parameters/Mine'
+      responses:
+        '200':
+          description: Массив книг
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Book'}}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    head:
+      tags: [Книги]
+      summary: Получить заголовки каталога
+      parameters:
+        - $ref: '#/components/parameters/Mine'
+      responses:
+        '200': {description: Заголовки ответа GET. Тело пустое.}
+        '403': {description: Для mine=1 требуется вход. Тело пустое.}
+    post:
+      tags: [Книги]
+      summary: Создать книгу
+      description: Автором становится пользователь текущей сессии. Для следующих запросов возьмите id из ответа.
+      security: [{sessionid: []}]
+      requestBody: {$ref: '#/components/requestBodies/Book'}
+      responses:
+        '201': {$ref: '#/components/responses/Book'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /books/import/:
+    post:
+      tags: [Книги]
+      summary: Импортировать книгу и главы из EPUB
+      security: [{sessionid: []}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary, description: Файл EPUB размером до 10 МиБ включительно}
+      responses:
+        '201': {$ref: '#/components/responses/Book'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '415': {$ref: '#/components/responses/UnsupportedMedia'}
+  /books/{book_id}/:
+    parameters:
+      - $ref: '#/components/parameters/BookId'
+    get:
+      tags: [Книги]
+      summary: Прочитать книгу
+      responses:
+        '200': {$ref: '#/components/responses/Book'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Книги]
+      summary: Изменить название и описание книги
+      security: [{sessionid: []}]
+      requestBody: {$ref: '#/components/requestBodies/Book'}
+      responses:
+        '200': {$ref: '#/components/responses/Book'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Книги]
+      summary: Удалить книгу и все её главы
+      security: [{sessionid: []}]
+      responses:
+        '204': {description: Книга удалена. Тело ответа пустое.}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /books/{book_id}/chapters/:
+    parameters:
+      - $ref: '#/components/parameters/BookId'
+    get:
+      tags: [Главы]
+      summary: Получить главы книги по возрастанию номера
+      responses:
+        '200':
+          description: Массив глав с текстами
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Chapter'}}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Главы]
+      summary: Добавить главу в книгу
+      security: [{sessionid: []}]
+      requestBody: {$ref: '#/components/requestBodies/Chapter'}
+      responses:
+        '201': {$ref: '#/components/responses/Chapter'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /chapters/{chapter_id}/:
+    parameters:
+      - $ref: '#/components/parameters/ChapterId'
+    get:
+      tags: [Главы]
+      summary: Прочитать главу
+      responses:
+        '200': {$ref: '#/components/responses/Chapter'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Главы]
+      summary: Изменить номер, название и текст главы
+      security: [{sessionid: []}]
+      requestBody: {$ref: '#/components/requestBodies/Chapter'}
+      responses:
+        '200': {$ref: '#/components/responses/Chapter'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Главы]
+      summary: Удалить главу
+      security: [{sessionid: []}]
+      responses:
+        '204': {description: Глава удалена. Тело ответа пустое.}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /books/{book_id}/comments/:
+    parameters:
+      - $ref: '#/components/parameters/BookId'
+    get:
+      tags: [Читатели]
+      summary: Получить комментарии к книге, начиная с новых
+      responses:
+        '200':
+          description: Комментарии читателей
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/Comment'}}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Читатели]
+      summary: Оставить комментарий
+      security: [{sessionid: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CommentInput'}
+      responses:
+        '201':
+          description: Опубликованный комментарий
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Comment'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /comments/{comment_id}/:
+    delete:
+      tags: [Читатели]
+      summary: Удалить свой комментарий
+      security: [{sessionid: []}]
+      parameters:
+        - name: comment_id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '204': {description: Комментарий удалён. Тело ответа пустое.}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /books/{book_id}/like/:
+    parameters:
+      - $ref: '#/components/parameters/BookId'
+    get:
+      tags: [Читатели]
+      summary: Узнать число лайков и свою отметку
+      description: Для гостя liked всегда равно false.
+      responses:
+        '200': {$ref: '#/components/responses/Like'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Читатели]
+      summary: Поставить лайк книге
+      security: [{sessionid: []}]
+      responses:
+        '200': {$ref: '#/components/responses/Like'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Читатели]
+      summary: Снять свой лайк
+      security: [{sessionid: []}]
+      responses:
+        '200': {$ref: '#/components/responses/Like'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /books/{book_id}/progress/:
+    parameters:
+      - $ref: '#/components/parameters/BookId'
+    get:
+      tags: [Читатели]
+      summary: Получить свою последнюю открытую главу
+      security: [{sessionid: []}]
+      responses:
+        '200': {$ref: '#/components/responses/Progress'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Читатели]
+      summary: Сохранить своё место чтения
+      security: [{sessionid: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [chapter_id]
+              properties:
+                chapter_id: {type: integer, minimum: 1, description: ID главы этой книги}
+      responses:
+        '200': {$ref: '#/components/responses/Progress'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /demo/books/:
+    get:
+      tags: [Демо]
+      summary: Получить статический список книг для ЛР3
+      responses:
+        '200':
+          description: Демонстрационные книги
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, title, author]
+                  properties:
+                    id: {type: integer}
+                    title: {type: string}
+                    author: {type: string}
+  /demo/about/:
+    get:
+      tags: [Демо]
+      summary: Получить статическое описание проекта
+      responses:
+        '200':
+          description: Сведения о проекте
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [name, description, stage, version]
+                properties:
+                  name: {type: string}
+                  description: {type: string}
+                  stage: {type: string}
+                  version: {type: integer}
+components:
+  securitySchemes:
+    sessionid:
+      type: apiKey
+      in: cookie
+      name: sessionid
+      description: Выполните POST /auth/login/. Браузер передаёт cookie сессии автоматически.
+  parameters:
+    Mine:
+      name: mine
+      in: query
+      description: Значение 1 выводит только книги текущего автора.
+      schema: {type: string, enum: ['1']}
+    BookId:
+      name: book_id
+      in: path
+      required: true
+      description: ID книги из ответа POST /books/ или GET /books/.
+      schema: {type: integer}
+    ChapterId:
+      name: chapter_id
+      in: path
+      required: true
+      description: ID главы из ответа на создание главы или из оглавления книги.
+      schema: {type: integer}
+  requestBodies:
+    Book:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/BookInput'}
+    Chapter:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ChapterInput'}
+  schemas:
+    CommentInput:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string, minLength: 1, maxLength: 2000}
+    Comment:
+      allOf:
+        - $ref: '#/components/schemas/CommentInput'
+        - type: object
+          required: [id, reader, created_at]
+          properties:
+            id: {type: integer}
+            reader: {$ref: '#/components/schemas/User'}
+            created_at: {type: string, format: date-time}
+    Login:
+      type: object
+      required: [username, password]
+      properties:
+        username: {type: string, minLength: 1, maxLength: 150}
+        password: {type: string, minLength: 1, maxLength: 128, format: password, writeOnly: true}
+    Registration:
+      allOf:
+        - $ref: '#/components/schemas/Login'
+        - type: object
+          required: [display_name]
+          properties:
+            display_name: {type: string, minLength: 1, maxLength: 150}
+            password: {type: string, minLength: 8, description: Применяются валидаторы паролей Django.}
+    User:
+      type: object
+      required: [id, username, display_name]
+      properties:
+        id: {type: integer}
+        username: {type: string}
+        display_name: {type: string}
+    BookInput:
+      type: object
+      required: [title, description]
+      properties:
+        title: {type: string, minLength: 1, maxLength: 160, example: Тестовая книга}
+        description: {type: string, maxLength: 2000, example: Первоначальное описание.}
+    Book:
+      allOf:
+        - $ref: '#/components/schemas/BookInput'
+        - type: object
+          required: [id, author, chapter_count, created_at, updated_at]
+          properties:
+            id: {type: integer}
+            author: {$ref: '#/components/schemas/User'}
+            chapter_count: {type: integer}
+            created_at: {type: string, format: date-time}
+            updated_at: {type: string, format: date-time}
+    ChapterInput:
+      type: object
+      required: [number, title, text]
+      properties:
+        number: {type: integer, minimum: 1, maximum: 9999, description: Номер уникален в пределах книги.}
+        title: {type: string, minLength: 1, maxLength: 160, example: Первая глава}
+        text: {type: string, minLength: 1, maxLength: 100000, example: Текст главы.}
+    Chapter:
+      allOf:
+        - $ref: '#/components/schemas/ChapterInput'
+        - type: object
+          required: [id, book, created_at, updated_at]
+          properties:
+            id: {type: integer}
+            book: {type: integer, description: ID книги}
+            created_at: {type: string, format: date-time}
+            updated_at: {type: string, format: date-time}
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail: {type: string}
+    FieldErrors:
+      type: object
+      additionalProperties:
+        type: array
+        items: {type: string}
+  responses:
+    Like:
+      description: Число лайков книги и отметка текущего читателя
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [count, liked]
+            properties:
+              count: {type: integer, minimum: 0}
+              liked: {type: boolean}
+    Progress:
+      description: ID последней открытой главы или null, если место чтения не сохранено
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [chapter_id]
+            properties:
+              chapter_id: {type: integer, nullable: true}
+    Profile:
+      description: Профиль пользователя. Сессия установлена.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [user]
+            properties:
+              user: {$ref: '#/components/schemas/User'}
+    Book:
+      description: Книга с автором и числом глав
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Book'}
+    Chapter:
+      description: Глава
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Chapter'}
+    Invalid:
+      description: Некорректные данные запроса
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: '#/components/schemas/Error'
+              - $ref: '#/components/schemas/FieldErrors'
+    Forbidden:
+      description: Не пройдена проверка сессии, прав доступа или CSRF.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    NotFound:
+      description: Объект с таким ID по этому адресу не найден.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    UnsupportedMedia:
+      description: Для загрузки файла требуется multipart/form-data.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}

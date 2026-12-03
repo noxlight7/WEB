@@ -3,14 +3,15 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { booksApi, chaptersApi, errorMessage } from '../api';
 import { useAuth } from '../auth';
 import ConfirmDelete from '../components/ConfirmDelete';
+import EditorChapters from '../components/EditorChapters';
 import {
   BackLink,
   chapterLabel,
-  EmptyState,
   ErrorNotice,
   Icon,
   Loading,
 } from '../components/UI';
+import './BookEditor.css';
 
 export default function BookEditor() {
   const { bookId } = useParams();
@@ -23,12 +24,14 @@ export default function BookEditor() {
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [fromEpub, setFromEpub] = useState(false);
   const [pendingDelete, setPendingDelete] = useState(null);
   useEffect(() => {
     let active = true;
     setSaved(false);
     setError('');
     setLoadError('');
+    setFromEpub(false);
     if (!bookId) {
       setValues({ title: '', description: '' });
       setChapters([]);
@@ -59,6 +62,11 @@ export default function BookEditor() {
 
   async function save(event) {
     event.preventDefault();
+    const file = event.currentTarget.elements.epub?.files[0];
+    if (file && file.size > 10 * 1024 ** 2) {
+      setError('Максимальный размер EPUB — 10 МБ.');
+      return;
+    }
     setBusy(true);
     setError('');
     setSaved(false);
@@ -68,7 +76,7 @@ export default function BookEditor() {
         setValues({ title: updated.title, description: updated.description });
         setSaved(true);
       } else {
-        const book = await booksApi.create(values);
+        const book = file ? await booksApi.importEpub(file) : await booksApi.create(values);
         navigate(`/studio/books/${book.id}`, { replace: true });
       }
     } catch (err) {
@@ -116,17 +124,28 @@ export default function BookEditor() {
           <p className="eyebrow">МАСТЕРСКАЯ АВТОРА</p>
           <h1>{bookId ? 'Ваша книга' : 'Новая история'}</h1>
         </div>
-        {bookId && (
+        {bookId ? (
           <Link className="button secondary" to={`/books/${bookId}`}>
             Как видят читатели
             <Icon name="arrow" size={17} />
           </Link>
+        ) : (
+          <button
+            className="button secondary"
+            disabled={busy}
+            onClick={() => {
+              setFromEpub(!fromEpub);
+              setError('');
+            }}
+          >
+            {fromEpub ? 'Заполнить вручную' : 'Загрузить EPUB'}
+          </button>
         )}
       </section>
       <div className="editor-layout">
         <div>
           <form className="editor-form" onSubmit={save}>
-            <h2>О книге</h2>
+            <h2>{fromEpub ? 'Книга из EPUB' : 'О книге'}</h2>
             <ErrorNotice>{error}</ErrorNotice>
             {saved && (
               <div className="notice success" role="status">
@@ -134,105 +153,75 @@ export default function BookEditor() {
                 Книга сохранена.
               </div>
             )}
-            <div className="field">
-              <label htmlFor="book-title">Название</label>
-              <input
-                id="book-title"
-                value={values.title}
-                onChange={(e) => {
-                  setValues({ ...values, title: e.target.value });
-                  setSaved(false);
-                }}
-                maxLength={160}
-                required
-                disabled={busy}
-                placeholder="Как называется ваша история?"
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="book-description">Описание</label>
-              <textarea
-                id="book-description"
-                value={values.description}
-                onChange={(e) => {
-                  setValues({ ...values, description: e.target.value });
-                  setSaved(false);
-                }}
-                maxLength={2000}
-                rows={6}
-                disabled={busy}
-                placeholder="Несколько слов, с которых начнётся знакомство читателя с книгой."
-              />
-              <span className="field-hint">
-                {values.description.length} / 2000
-              </span>
-            </div>
+            {fromEpub ? (
+              <div className="field">
+                <label htmlFor="epub">Файл EPUB</label>
+                <input
+                  id="epub"
+                  name="epub"
+                  type="file"
+                  accept=".epub,application/epub+zip"
+                  aria-describedby="epub-hint"
+                  required
+                  disabled={busy}
+                />
+                <span id="epub-hint" className="field-hint">
+                  До 10 МБ. Книга и текст её глав появятся в каталоге под вашим именем.
+                </span>
+              </div>
+            ) : (
+              <>
+                <div className="field">
+                  <label htmlFor="book-title">Название</label>
+                  <input
+                    id="book-title"
+                    value={values.title}
+                    onChange={(e) => {
+                      setValues({ ...values, title: e.target.value });
+                      setSaved(false);
+                    }}
+                    maxLength={160}
+                    required
+                    disabled={busy}
+                    placeholder="Как называется ваша история?"
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="book-description">Описание</label>
+                  <textarea
+                    id="book-description"
+                    value={values.description}
+                    onChange={(e) => {
+                      setValues({ ...values, description: e.target.value });
+                      setSaved(false);
+                    }}
+                    maxLength={2000}
+                    rows={6}
+                    disabled={busy}
+                    placeholder="Несколько слов, с которых начнётся знакомство читателя с книгой."
+                  />
+                  <span className="field-hint">
+                    {values.description.length} / 2000
+                  </span>
+                </div>
+              </>
+            )}
             <button className="button" disabled={busy}>
               {busy
                 ? 'Сохраняем…'
                 : bookId
                   ? 'Сохранить книгу'
-                  : 'Создать книгу'}
+                  : fromEpub ? 'Опубликовать книгу' : 'Создать книгу'}
               <Icon name="check" size={18} />
             </button>
           </form>
           {bookId && (
-            <section className="editor-chapters">
-              <div className="section-heading">
-                <h2>
-                  Главы <span className="count-label">{chapters.length}</span>
-                </h2>
-                <Link
-                  className="text-link"
-                  to={`/studio/books/${bookId}/chapters/new`}
-                >
-                  <Icon name="plus" size={17} />
-                  Добавить главу
-                </Link>
-              </div>
-              {chapters.length ? (
-                <ol className="chapter-list editable">
-                  {chapters.map((chapter) => (
-                    <li key={chapter.id}>
-                      <Link
-                        to={`/studio/books/${bookId}/chapters/${chapter.id}`}
-                      >
-                        <span className="chapter-number">
-                          {String(chapter.number).padStart(2, '0')}
-                        </span>
-                        <span className="chapter-title">{chapter.title}</span>
-                        <Icon name="pen" size={17} />
-                      </Link>
-                      <button
-                        className="icon-button danger-text"
-                        title={`Удалить главу ${chapter.number}`}
-                        aria-label={`Удалить главу ${chapter.number}`}
-                        disabled={busy}
-                        onClick={() =>
-                          setPendingDelete({ kind: 'chapter', chapter })
-                        }
-                      >
-                        <Icon name="trash" size={18} />
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <EmptyState
-                  title="Самое время для первой главы"
-                  action={
-                    <Link
-                      className="button secondary"
-                      to={`/studio/books/${bookId}/chapters/new`}
-                    >
-                      Добавить главу
-                    </Link>
-                  }
-                >
-                  Начните историю с нескольких строк.
-                </EmptyState>
-              )}
-            </section>
+            <EditorChapters
+              bookId={bookId}
+              chapters={chapters}
+              busy={busy}
+              onDelete={(chapter) => setPendingDelete({ kind: 'chapter', chapter })}
+            />
           )}
         </div>
         <aside className="editor-aside">
@@ -245,7 +234,7 @@ export default function BookEditor() {
           <p>
             {bookId
               ? 'Сохранённые изменения сразу доступны читателям. Номера определяют порядок глав.'
-              : 'Сначала создайте книгу, затем добавьте главы. Название и описание можно изменить в любой момент.'}
+              : 'Создайте книгу вручную или загрузите EPUB с готовыми главами. После публикации вы сможете отредактировать текст.'}
           </p>
           {bookId && (
             <>

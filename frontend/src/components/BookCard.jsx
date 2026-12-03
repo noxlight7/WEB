@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
-import { BookCover, chapterLabel, Icon } from './UI';
+import BookCover from './BookCover';
+import { chapterLabel, Icon } from './UI';
+import './BookCard.css';
 
 export default function BookCard({ book, manage = false }) {
   return (

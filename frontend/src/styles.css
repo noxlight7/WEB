@@ -1,83 +1,525 @@
-/* Минимальное оформление. Полная версия хранится локально в styles.extended.css. */
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #202b38;
+  background: #f6f4ef;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --paper: #f6f4ef;
+  --ink: #202b38;
+  --muted: #69716f;
+  --line: #dcded7;
+  --accent: #93483d;
+  --serif: Georgia, 'Times New Roman', serif;
+}
 
 * {
-  box-sizing: border-box; /* Включаем рамки в ширину: поля на 100% не выходят за форму. */
+  box-sizing: border-box;
 }
-
 body {
-  overflow-wrap: anywhere; /* Переносим длинные слова, чтобы они не расширяли страницу. */
+  margin: 0;
+  min-width: 320px;
 }
-
-/* Основные строки могут переноситься на узком экране. */
-.header-inner,
-.main-nav,
-.account-nav,
-.site-footer,
-.card-bottom,
-.book-meta,
-.actions,
-.reader-navigation,
-.auth-switch,
-.form-footer,
-.editable li {
-  display: flex; /* Размещаем ссылки и действия рядом. */
-  flex-wrap: wrap; /* Переносим элементы, когда места по ширине не хватает. */
-  gap: 8px; /* Разделяем соседние действия, чтобы они не сливались. */
-}
-
-/* Количество карточек подбирается по доступной ширине. */
-.book-grid {
-  display: grid; /* Размещаем книги в колонках. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); /* Подбираем колонки по ширине, на узком экране оставляем одну. */
-  gap: 8px; /* Отделяем соседние книги. */
-}
-
-/* Убираем декоративные блоки, оставляя названия, авторов и действия. */
-.cover-link,
-.book-cover,
-.auth-story,
-.catalog-note,
-.reader-ornament,
-.reading-end {
-  display: none; /* Скрываем декоративные элементы, которым нужна расширенная версия CSS. */
-}
-
-/* Поля остаются внутри формы; текстовое поле меняет только высоту. */
-.field label,
-.reader-sidebar nav a {
-  display: block; /* Выносим подписи полей и ссылки оглавления на отдельные строки. */
-}
+button,
 input,
 textarea {
-  width: 100%; /* Ограничиваем поля шириной доступного места в форме. */
+  font: inherit;
 }
+button,
+a,
+input,
 textarea {
-  resize: vertical; /* Разрешаем менять высоту поля, сохраняя его в границах формы. */
+  -webkit-tap-highlight-color: transparent;
 }
-
-/* Сохраняем авторские переводы строк. */
-.chapter-text,
-.intro-description {
-  white-space: pre-wrap; /* Сохраняем абзацы автора и разрешаем перенос длинных строк. */
+button,
+a {
+  touch-action: manipulation;
 }
-
-/* Оглавление и редактируемый список не дублируют номера глав. */
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a,
+button {
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    border-color 0.15s;
+}
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #a05845;
+  outline-offset: 4px;
+}
+::selection {
+  background: #e9d6c7;
+}
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: clamp(2.5rem, 4vw, 3.9rem);
+  line-height: 1.13;
+  letter-spacing: -0.045em;
+  margin-bottom: 20px;
+}
+h2 {
+  font-size: 1.85rem;
+  letter-spacing: -0.03em;
+}
+h3 {
+  font-size: 1.8rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+em {
+  color: var(--accent);
+  font-weight: 400;
+}
+svg {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+/* Второстепенный текст, например счётчик книг рядом с заголовком каталога. */
+.muted {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+/* Короткая подпись над заголовком, например «Мастерская автора». */
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+/* Основная область страницы между шапкой и подвалом сайта. */
+.main-content {
+  max-width: 1280px;
+  margin: auto;
+  padding: 0 48px 80px;
+  min-height: calc(100vh - 206px);
+}
+/* Общее оформление кнопок и ссылок, которые выглядят как кнопки. */
+.button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--ink);
+  color: white;
+  padding: 13px 21px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+}
+.button:hover {
+  background: #394756;
+  border-color: #394756;
+}
+/* Второстепенное действие с контурной кнопкой, например «Отмена». */
+.button.secondary {
+  color: var(--ink);
+  background: transparent;
+  border-color: #c5c9c2;
+}
+.button.secondary:hover {
+  background: #ecece5;
+  border-color: var(--ink);
+}
+/* Компактный вариант кнопки «Войти» в шапке. */
+.button.small {
+  min-height: 40px;
+  padding: 8px 17px;
+}
+/* Кнопка отправки на всю ширину формы входа или регистрации. */
+.button.full-width {
+  width: 100%;
+}
+/* Действие в виде текстовой ссылки, например «Открыть книгу». */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.text-link:hover {
+  color: #5c2923;
+}
+/* Верхний блок страницы с заголовком и основным действием. */
+.page-heading {
+  padding: 58px 0 42px;
+  display: flex;
+  gap: 30px;
+  align-items: center;
+  justify-content: space-between;
+}
+.page-heading h1 {
+  margin-bottom: 16px;
+}
+.page-heading .button {
+  flex-shrink: 0;
+}
+/* Поясняющий текст под главным заголовком страницы. */
+.heading-description {
+  color: var(--muted);
+  line-height: 1.8;
+  font-size: 1rem;
+  margin-bottom: 0;
+}
+/* Строка с названием раздела и его счётчиком или ссылкой действия. */
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  border-top: 1px solid var(--line);
+  padding: 26px 0 24px;
+}
+.section-heading h2 {
+  margin: 0;
+  font-size: 1.65rem;
+}
+/* Сетка карточек книг в каталоге и в разделе «Мои книги». */
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 42px 30px;
+}
+/* Подвал сайта с названием библиотеки и ссылкой для автора. */
+.site-footer {
+  border-top: 1px solid var(--line);
+  max-width: 1184px;
+  margin: auto;
+  min-height: 108px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+/* Название «переплёт.» в подвале сайта. */
+.footer-brand {
+  font: bold 1.5rem var(--serif);
+  color: var(--ink);
+  letter-spacing: -0.05em;
+}
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+}
+.site-footer a:hover {
+  color: var(--accent);
+}
+/* Блок, который показывается во время загрузки или при ошибке получения данных. */
+.page-state {
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  flex-direction: column;
+  text-align: center;
+  color: var(--muted);
+  padding: 32px 0;
+}
+/* Цветная точка над сообщением о загрузке. */
+.loading-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+/* Блок сообщения об ошибке или успешном сохранении. */
+.notice {
+  padding: 14px 17px;
+  border: 1px solid;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  margin-bottom: 22px;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+/* Оформление сообщения об ошибке, например при сохранении формы. */
+.error {
+  color: #822c2c;
+  background: #fcf0ec;
+  border-color: #e7bfb4;
+}
+/* Оформление подтверждения, что книга или глава сохранена. */
+.success {
+  color: #315743;
+  background: #edf2eb;
+  border-color: #ccd9c8;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.main-content > .notice {
+  margin-top: 20px;
+}
+/* Сообщение для пустого списка книг или глав. Также используется на странице 404. */
+.empty-state {
+  text-align: center;
+  padding: 60px 24px;
+  border: 1px solid var(--line);
+}
+.empty-state > svg {
+  color: #939a8b;
+  margin-bottom: 18px;
+}
+.empty-state h2 {
+  margin-bottom: 12px;
+}
+.empty-state p {
+  color: var(--muted);
+  max-width: 450px;
+  margin: 0 auto 25px;
+  line-height: 1.8;
+}
+/* Ссылка со стрелкой назад, «В библиотеку» - для примера, тут используется. */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin: 30px 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.back-link:hover {
+  color: var(--accent);
+}
+/* Группа связанных действий, «Начать читать», «Редактировать» и т.п. */
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+/* Список глав книги в оглавлении и в редакторе. */
 .chapter-list {
-  list-style: none; /* Убираем браузерную нумерацию: номера глав уже есть в JSX. */
-  padding: 0; /* Убираем отступ списка, чтобы вернуть место длинным названиям. */
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
 }
-.chapter-number,
-.reader-sidebar nav span {
-  margin-right: 8px; /* Отделяем номер главы от названия: в JSX между ними нет пробела. */
+.chapter-list li {
+  border-bottom: 1px solid var(--line);
 }
-.editable a {
-  flex: 1; /* Отдаём название главы свободному месту рядом с кнопкой удаления. */
-  min-width: 0; /* Разрешаем ссылке с длинным названием сжиматься и переносить текст. */
+.chapter-list a {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 4px;
+}
+.chapter-list a:hover {
+  color: var(--accent);
+}
+/* Порядковый номер перед названием главы в списке. */
+.chapter-number {
+  color: #89908b;
+  font: 1.25rem var(--serif);
+  width: 30px;
+  flex-shrink: 0;
+}
+/* Название главы в строке оглавления или редактора. */
+.chapter-title {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  overflow-wrap: anywhere;
+}
+.chapter-list a > svg:last-child {
+  margin-left: auto;
+}
+/* Одно поле формы вместе с подписью и подсказкой. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 25px;
+}
+.field label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.field input,
+.field textarea {
+  width: 100%;
+  border: 1px solid #cfd3ca;
+  border-radius: 3px;
+  color: var(--ink);
+  background: #fffefa;
+  padding: 13px 14px;
+  line-height: 1.6;
+  min-height: 48px;
+}
+.field textarea {
+  resize: vertical;
+}
+.field input::placeholder,
+.field textarea::placeholder {
+  color: #8b9089;
+}
+.field input:focus,
+.field textarea:focus {
+  border-color: #8b7b61;
+}
+/* Подсказка под полем, например допустимый размер файла или счётчик символов. */
+.field-hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+/* Узкий блок со ссылкой назад и сообщением об ошибке открытия страницы. */
+.narrow-page {
+  max-width: 740px;
+  margin: auto;
+}
+/* Компактный вариант заголовка в редакторе книги или главы. */
+.page-heading.compact {
+  padding-top: 4px;
+  padding-bottom: 28px;
+}
+.page-heading.compact h1 {
+  font-size: 2.8rem;
+}
+/* Форма для ввода и сохранения данных книги или главы. */
+.editor-form {
+  padding: 30px;
+  border: 1px solid var(--line);
+  background: #fbfaf7;
+}
+.editor-form h2 {
+  margin: 0 0 30px;
+  font-size: 1.6rem;
+}
+/* Цвет действия удаления книги или главы. */
+.danger-text {
+  color: #91483e;
+}
+.danger-text:hover {
+  color: #641a14;
 }
 
-/* Длинное подтверждение удаления помещается в окно и прокручивается. */
-dialog {
-  max-width: calc(100% - 16px); /* Оставляем диалог внутри окна с небольшим запасом по краям. */
-  max-height: calc(100% - 16px); /* Ограничиваем высоту диалога высотой окна. */
-  overflow: auto; /* Добавляем прокрутку, если подтверждение не помещается целиком. */
+@media (max-width: 1100px) {
+  .main-content {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+  .site-footer {
+    margin: 0 32px;
+  }
+  .book-grid {
+    gap: 35px 22px;
+  }
+}
+
+@media (max-width: 800px) {
+  .book-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 38px 0 32px;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 540px) {
+  .main-content {
+    padding: 0 20px 45px;
+  }
+  .eyebrow {
+    letter-spacing: 0.09em;
+    font-size: 0.6875rem;
+  }
+  .heading-description {
+    font-size: 0.9375rem;
+  }
+  .section-heading {
+    padding: 22px 0;
+    flex-wrap: wrap;
+  }
+  .section-heading h2 {
+    font-size: 1.6rem;
+  }
+  .book-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 35px;
+  }
+  .site-footer {
+    margin: 0 20px;
+    padding: 25px 0;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .site-footer > span:nth-child(2) {
+    flex-basis: calc(100% - 140px);
+  }
+  .site-footer a {
+    margin-left: 0;
+    width: 100%;
+  }
+  .chapter-list a {
+    gap: 14px;
+    padding: 20px 0;
+  }
+  .chapter-title {
+    font-size: 1.2rem;
+  }
+  .page-heading.compact h1 {
+    font-size: 2.5rem;
+  }
+  .editor-form {
+    padding: 22px 17px;
+  }
+  .editor-form h2 {
+    font-size: 1.6rem;
+  }
+  .empty-state {
+    padding: 40px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

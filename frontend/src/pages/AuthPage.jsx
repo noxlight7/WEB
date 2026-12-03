@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { errorMessage } from '../api';
 import { ErrorNotice, Icon, Loading } from '../components/UI';
+import './AuthPage.css';
 
 export default function AuthPage() {
   const { user, loading, authenticate } = useAuth();
@@ -18,7 +19,9 @@ export default function AuthPage() {
   const navigate = useNavigate();
   const from = location.state?.from;
   const destination =
-    typeof from === 'string' && from.startsWith('/studio') ? from : '/studio';
+    typeof from === 'string' && (from.startsWith('/studio') || /^\/books\/\d+$/.test(from))
+      ? from
+      : '/studio';
   if (loading) return <Loading />;
   if (user) return <Navigate to={destination} replace />;
 

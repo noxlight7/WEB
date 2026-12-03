@@ -1,0 +1,153 @@
+/* Ссылка «Перейти к содержимому», которая появляется при клавиатурном фокусе. */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 15px;
+  padding: 12px;
+  background: white;
+  z-index: 20;
+}
+.skip-link:focus {
+  top: 10px;
+}
+/* Общая шапка сайта с логотипом, навигацией и входом в аккаунт. */
+.site-header {
+  border-bottom: 1px solid var(--line);
+}
+/* Контейнер, который выстраивает элементы шапки в ряд и ограничивает её ширину. */
+.header-inner {
+  max-width: 1280px;
+  margin: auto;
+  padding: 0 48px;
+  min-height: 98px;
+  display: flex;
+  align-items: center;
+  gap: 60px;
+}
+/* Логотип-ссылка «переплёт.» в шапке, ведущий на главную. */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  font: bold 2.15rem var(--serif);
+  letter-spacing: -0.07em;
+  white-space: nowrap;
+}
+/* Значок книги в рамке перед названием сайта. */
+.brand-mark {
+  width: 35px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  margin-right: 12px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 2px;
+}
+/* Цветная точка в конце названия «переплёт.». */
+.brand-period {
+  color: var(--accent);
+}
+/* Основное меню в шапке со ссылками «Библиотека» и «Мои книги». */
+.main-nav {
+  display: flex;
+  gap: 30px;
+  font-size: 0.875rem;
+  align-self: stretch;
+}
+.main-nav a {
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  color: #59615f;
+  padding-top: 2px;
+}
+/* Ссылка на открытый сейчас раздел основного меню. */
+.main-nav a.active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+.main-nav a:hover {
+  color: var(--accent);
+}
+/* Область шапки с кнопкой входа либо с именем пользователя и кнопкой выхода. */
+.account-nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+/* Имя вошедшего пользователя в шапке. */
+.user-name {
+  font-size: 0.875rem;
+  max-width: 175px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Кнопка «Выйти» в шапке. */
+.logout-button {
+  color: var(--muted);
+  font-size: 0.875rem;
+  border: none;
+  background: transparent;
+  padding: 10px 0;
+}
+.logout-button:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 1100px) {
+  .header-inner {
+    gap: 35px;
+    padding: 0 32px;
+  }
+}
+
+@media (max-width: 800px) {
+  .header-inner {
+    min-height: 85px;
+    gap: 24px;
+  }
+  .brand {
+    font-size: 1.8rem;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 33px;
+    margin-right: 8px;
+  }
+  .main-nav {
+    gap: 18px;
+  }
+  .user-name {
+    display: none;
+  }
+}
+
+@media (max-width: 540px) {
+  .header-inner {
+    padding: 15px 20px 0;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-size: 1.8rem;
+  }
+  .account-nav {
+    font-size: 0.8125rem;
+  }
+  /* Кнопка «Войти» в правой части шапки. */
+  .account-nav .button {
+    min-height: 36px;
+    padding: 7px 13px;
+  }
+  .main-nav {
+    order: 3;
+    width: 100%;
+    min-height: 47px;
+    gap: 25px;
+  }
+  .main-nav a {
+    padding: 10px 0;
+  }
+}

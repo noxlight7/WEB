@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Переплёт — документация API</title>
+    <link rel="icon" href="./favicon.svg">
+    <link rel="stylesheet" href="./swagger-ui/swagger-ui.css">
+  </head>
+  <body>
+    <div id="swagger-ui"></div>
+    <script src="./swagger-ui/swagger-ui-bundle.js"></script>
+    <script>
+      SwaggerUIBundle({
+        url: './openapi.yaml',
+        dom_id: '#swagger-ui',
+        deepLinking: true,
+        validatorUrl: null,
+        showMutatedRequest: false,
+        async requestInterceptor(request) {
+          const url = new URL(request.url, window.location.href);
+          const needsCsrf = ['POST', 'PUT', 'DELETE'].includes((request.method || 'GET').toUpperCase());
+          if (needsCsrf && url.origin === window.location.origin && url.pathname.startsWith('/api/v1/')) {
+            // Вход меняет CSRF-секрет, поэтому получаем токен для текущей сессии.
+            const response = await fetch('/api/v1/auth/csrf/', { credentials: 'same-origin' });
+            if (!response.ok) throw new Error('Не удалось получить CSRF-токен.');
+            const { csrfToken } = await response.json();
+            request.headers['X-CSRFToken'] = csrfToken;
+          }
+          return request;
+        },
+      });
+    </script>
+  </body>
+</html>

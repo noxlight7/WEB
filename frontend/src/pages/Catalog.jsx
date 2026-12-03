@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { booksApi, errorMessage } from '../api';
 import BookCard from '../components/BookCard';
 import { EmptyState, ErrorNotice, Icon, Loading } from '../components/UI';
+import './Catalog.css';
 
 export default function Catalog() {
   const [books, setBooks] = useState([]);

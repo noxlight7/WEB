@@ -1,0 +1,139 @@
+/* Расположение оглавления и текста главы на экране чтения. */
+.reader-layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 70px;
+  align-items: start;
+}
+/* Боковое оглавление со ссылками на главы при чтении книги. */
+.reader-sidebar {
+  position: sticky;
+  top: 25px;
+  margin-top: 29px;
+}
+/* Подпись «Оглавление» над списком глав при чтении. */
+.reader-sidebar .eyebrow {
+  color: var(--muted);
+}
+.reader-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.reader-sidebar nav a {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  padding: 13px 15px 13px 0;
+  display: flex;
+  gap: 12px;
+  border-right: 2px solid transparent;
+  overflow-wrap: anywhere;
+}
+.reader-sidebar nav span {
+  color: #90948d;
+  font-size: 0.75rem;
+  padding-top: 2px;
+}
+/* Ссылка на открытую главу в боковом оглавлении. */
+.reader-sidebar nav a.current {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+/* Область чтения одной главы с заголовком, текстом и навигацией. */
+.reader-article {
+  max-width: 710px;
+  padding: 28px 0 0;
+}
+.reader-article header {
+  text-align: center;
+}
+.reader-article .eyebrow {
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  font-size: 0.6875rem;
+}
+.reader-article h1 {
+  font-size: 2.65rem;
+  margin-bottom: 24px;
+}
+/* Короткая черта между номером главы и именем автора над заголовком. */
+.tiny-divider {
+  display: inline-block;
+  width: 18px;
+  height: 1px;
+  background: #a9ada6;
+  vertical-align: middle;
+  margin: 0 10px;
+}
+/* Декоративная звезда под заголовком главы. */
+.reader-ornament {
+  display: block;
+  margin-bottom: 45px;
+  font-size: 1.125rem;
+  color: var(--accent);
+}
+/* Текст главы с сохранёнными авторскими переносами строк. */
+.chapter-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 1.1875rem/1.95 var(--serif);
+  color: #34413f;
+}
+/* Три декоративные точки после последнего абзаца главы. */
+.reading-end {
+  text-align: center;
+  padding: 50px 0;
+  color: var(--accent);
+  letter-spacing: 0.35em;
+}
+/* Ссылки под текстом главы для перехода дальше или назад. */
+.reader-navigation {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+@media (max-width: 1100px) {
+  .reader-layout {
+    gap: 35px;
+    grid-template-columns: 185px minmax(0, 1fr);
+  }
+  .reader-sidebar nav a {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 800px) {
+  .reader-layout {
+    grid-template-columns: 1fr;
+  }
+  .reader-sidebar {
+    display: none;
+  }
+  .reader-article {
+    margin: auto;
+    padding-top: 10px;
+  }
+}
+
+@media (max-width: 540px) {
+  .reader-article h1 {
+    font-size: 2.25rem;
+  }
+  .reader-article .eyebrow {
+    line-height: 1.9;
+  }
+  .chapter-text {
+    font-size: 1.125rem;
+    line-height: 1.9;
+  }
+  .reader-navigation {
+    flex-direction: column;
+  }
+  /* Кнопки перехода между главами под текстом на узком экране. */
+  .reader-navigation .button {
+    width: 100%;
+  }
+}

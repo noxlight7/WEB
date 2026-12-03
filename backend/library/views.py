@@ -9,8 +9,10 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.cache import never_cache
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from .epub import read_epub
 from .models import Book, Chapter
 from .serializers import BookSerializer, ChapterSerializer, LoginSerializer, RegisterSerializer, UserSerializer
 
@@ -102,6 +104,20 @@ class BookListView(APIView):
         serializer = BookSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(author=request.user)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class BookImportView(APIView):
+    parser_classes = [MultiPartParser]
+
+    def post(self, request):
+        require_login(request)
+        metadata, chapters = read_epub(request.FILES.get("file"))
+        serializer = BookSerializer(data=metadata)
+        serializer.is_valid(raise_exception=True)
+        with transaction.atomic():
+            book = serializer.save(author=request.user)
+            Chapter.objects.bulk_create(Chapter(book=book, **chapter) for chapter in chapters)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 

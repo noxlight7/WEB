@@ -1,0 +1,54 @@
+/* Раздел «Главы» под формой редактирования книги. */
+.editor-chapters {
+  margin-top: 37px;
+}
+/* Число глав рядом с заголовком «Главы» в редакторе. */
+.count-label {
+  font: 0.8125rem sans-serif;
+  color: var(--muted);
+  margin-left: 8px;
+}
+/* Список глав в режиме редактирования. В каждой строке есть кнопка удаления. */
+.editable li {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.editable a {
+  flex: 1;
+  min-width: 0;
+}
+/* Название главы в редактируемом списке. */
+.editable .chapter-title {
+  font-size: 1.125rem;
+}
+/* Номер главы в редактируемом списке. */
+.editable .chapter-number {
+  font-size: 1rem;
+}
+/* Кнопка с иконкой корзины справа от названия главы. */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: 12px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.icon-button:hover {
+  background: #eee4de;
+}
+
+@media (max-width: 540px) {
+  .editable {
+    margin-right: -7px;
+  }
+  .editable li {
+    gap: 5px;
+  }
+  .editable .chapter-title {
+    font-size: 1.05rem;
+  }
+}

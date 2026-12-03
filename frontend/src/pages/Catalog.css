@@ -1,0 +1,87 @@
+@media (width > 800px) {
+  /* Вступление каталога с заголовком «Каждая история начинается со строки». */
+  .catalog-heading {
+    padding: 61px 0 47px;
+    align-items: flex-end;
+  }
+}
+
+/* Подпись «Независимая авторская библиотека» над заголовком каталога. */
+.catalog-heading .eyebrow {
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+.catalog-heading h1 {
+  font-size: clamp(2.6rem, 4.2vw, 3.8rem);
+}
+/* Кнопка «Написать книгу» во вступлении каталога. */
+.catalog-heading .button {
+  margin-bottom: 5px;
+}
+/* Перенос строки в описании каталога, видимый на узком экране. */
+.mobile-break {
+  display: none;
+}
+/* Текст под книжной полкой, начинающийся со слов «От первой главы». */
+.catalog-note {
+  display: flex;
+  align-items: center;
+  gap: 50px;
+  margin-top: 65px;
+  padding: 30px 0 4px;
+  border-top: 1px solid var(--line);
+}
+/* Декоративная надпись «01 — ∞» рядом с текстом под книжной полкой. */
+.note-number {
+  font-family: var(--serif);
+  font-size: 1.7rem;
+  color: #8c938d;
+}
+.catalog-note p {
+  font: 1.6rem/1.35 var(--serif);
+  margin: 0;
+}
+.catalog-note > span:last-child {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 1450px) {
+  .catalog-heading {
+    padding-top: 75px;
+  }
+}
+
+@media (max-width: 800px) {
+  .catalog-heading h1 {
+    font-size: 3rem;
+  }
+  .catalog-heading .button {
+    margin: 0;
+  }
+}
+
+@media (max-width: 540px) {
+  .catalog-heading {
+    padding: 35px 0 30px;
+  }
+  .catalog-heading .eyebrow {
+    margin-bottom: 18px;
+  }
+  .catalog-heading h1 {
+    font-size: 2.65rem;
+  }
+  .mobile-break {
+    display: block;
+  }
+  .catalog-note {
+    gap: 22px;
+    flex-wrap: wrap;
+    margin-top: 43px;
+  }
+  .catalog-note > span:last-child {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+}

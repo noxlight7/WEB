@@ -52,6 +52,11 @@ export const booksApi = {
     api.get(`/books/${mine ? '?mine=1' : ''}`).then((r) => r.data),
   get: (id) => api.get(`/books/${id}/`).then((r) => r.data),
   create: (values) => api.post('/books/', values).then((r) => r.data),
+  async importEpub(file) {
+    const data = new FormData();
+    data.append('file', file);
+    return (await api.post('/books/import/', data, { timeout: 120000 })).data;
+  },
   update: (id, values) => api.put(`/books/${id}/`, values).then((r) => r.data),
   remove: (id) => api.delete(`/books/${id}/`),
 };
@@ -64,4 +69,16 @@ export const chaptersApi = {
   update: (id, values) =>
     api.put(`/chapters/${id}/`, values).then((r) => r.data),
   remove: (id) => api.delete(`/chapters/${id}/`),
+};
+
+export const readersApi = {
+  comments: (bookId) => api.get(`/books/${bookId}/comments/`).then((r) => r.data),
+  comment: (bookId, text) => api.post(`/books/${bookId}/comments/`, { text }).then((r) => r.data),
+  removeComment: (id) => api.delete(`/comments/${id}/`),
+  likeState: (bookId) => api.get(`/books/${bookId}/like/`).then((r) => r.data),
+  like: (bookId) => api.put(`/books/${bookId}/like/`).then((r) => r.data),
+  unlike: (bookId) => api.delete(`/books/${bookId}/like/`).then((r) => r.data),
+  progress: (bookId) => api.get(`/books/${bookId}/progress/`).then((r) => r.data),
+  saveProgress: (bookId, chapterId) =>
+    api.put(`/books/${bookId}/progress/`, { chapter_id: chapterId }),
 };

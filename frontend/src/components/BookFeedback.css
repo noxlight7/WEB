@@ -1,0 +1,43 @@
+/* Обсуждение расположено под оглавлением книги. */
+.book-feedback {
+  max-width: 850px;
+  margin: 48px 0 0 auto;
+}
+.book-feedback form {
+  margin-bottom: 24px;
+}
+.book-feedback a {
+  text-decoration: underline;
+}
+.book-feedback button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+/* Подпись читателя, дата и действие над собственным комментарием. */
+.comment-byline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.comment-byline time {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.comment-byline button {
+  margin-left: auto;
+}
+.book-comments {
+  list-style: none;
+  padding: 0;
+}
+.book-comments li {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.book-comments p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 8px 0 0;
+}

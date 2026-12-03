@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { booksApi, chaptersApi, errorMessage } from '../api';
+import { booksApi, chaptersApi, readersApi, errorMessage } from '../api';
 import { useAuth } from '../auth';
+import BookCover from '../components/BookCover';
+import BookFeedback from '../components/BookFeedback';
 import {
   BackLink,
-  BookCover,
   chapterLabel,
   EmptyState,
   ErrorNotice,
@@ -12,21 +13,31 @@ import {
   Icon,
   Loading,
 } from '../components/UI';
+import './BookPage.css';
 
 export default function BookPage() {
   const { bookId } = useParams();
-  const { user } = useAuth();
+  const { user, loading: sessionLoading } = useAuth();
+  const [savedChapterId, setSavedChapterId] = useState(null);
+  const [progressError, setProgressError] = useState('');
   const [book, setBook] = useState(null);
   const [chapters, setChapters] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   useEffect(() => {
+    if (sessionLoading) return;
     let active = true;
     setLoading(true);
     setError('');
-    Promise.all([booksApi.get(bookId), chaptersApi.list(bookId)])
-      .then(([bookData, chapterData]) => {
+    setProgressError('');
+    const progress = user ? readersApi.progress(bookId).catch((err) => {
+      if (active) setProgressError(`Не удалось загрузить место чтения. ${errorMessage(err)}`);
+      return null;
+    }) : null;
+    Promise.all([booksApi.get(bookId), chaptersApi.list(bookId), progress])
+      .then(([bookData, chapterData, saved]) => {
         if (active) {
+          setSavedChapterId(saved?.chapter_id ?? null);
           setBook(bookData);
           setChapters(chapterData);
         }
@@ -40,7 +51,7 @@ export default function BookPage() {
     return () => {
       active = false;
     };
-  }, [bookId]);
+  }, [bookId, user, sessionLoading]);
 
   if (loading) return <Loading />;
   if (error)
@@ -50,6 +61,7 @@ export default function BookPage() {
         <ErrorNotice>{error}</ErrorNotice>
       </div>
     );
+  const savedChapter = chapters.find((chapter) => chapter.id === savedChapterId);
   return (
     <div className="book-page">
       <BackLink to="/">В библиотеку</BackLink>
@@ -73,9 +85,10 @@ export default function BookPage() {
             {chapters.length > 0 && (
               <Link
                 className="button"
-                to={`/books/${bookId}/chapters/${chapters[0].id}`}
+                to={`/books/${bookId}/chapters/${savedChapter?.id ?? chapters[0].id}`}
               >
-                Начать читать <Icon name="arrow" size={18} />
+                {savedChapter ? `Продолжить с главы ${savedChapter.number}` : 'Начать читать'}
+                <Icon name="arrow" size={18} />
               </Link>
             )}
             {user?.id === book.author.id && (
@@ -85,6 +98,7 @@ export default function BookPage() {
               </Link>
             )}
           </div>
+          <ErrorNotice>{progressError}</ErrorNotice>
         </div>
       </section>
       <section className="contents-section">
@@ -124,6 +138,7 @@ export default function BookPage() {
           </EmptyState>
         )}
       </section>
+      <BookFeedback key={`${book.id}-${user?.id ?? 'guest'}`} bookId={book.id} user={user} />
     </div>
   );
 }

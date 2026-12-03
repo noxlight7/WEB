@@ -1,28 +1,42 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { booksApi, chaptersApi, errorMessage } from '../api';
+import { booksApi, chaptersApi, readersApi, errorMessage } from '../api';
+import { useAuth } from '../auth';
 import { BackLink, ErrorNotice, Icon, Loading } from '../components/UI';
+import './Reader.css';
 
 export default function Reader() {
   const { bookId, chapterId } = useParams();
+  const { user, loading: sessionLoading } = useAuth();
+  const [progressError, setProgressError] = useState('');
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   useEffect(() => {
+    if (sessionLoading) return;
     let active = true;
     setLoading(true);
     setError('');
+    setProgressError('');
     Promise.all([
       booksApi.get(bookId),
       chaptersApi.list(bookId),
       chaptersApi.get(chapterId),
     ])
-      .then(([book, chapters, chapter]) => {
-        if (active) {
-          if (chapter.book !== Number(bookId))
-            setError('Этой главы нет в выбранной книге.');
-          else setData({ book, chapters, chapter });
+      .then(async ([book, chapters, chapter]) => {
+        if (!active) return;
+        if (chapter.book !== book.id) {
+          setError('Этой главы нет в выбранной книге.');
+          return;
         }
+        if (user) {
+          try {
+            await readersApi.saveProgress(book.id, chapter.id);
+          } catch (err) {
+            if (active) setProgressError(`Не удалось сохранить место чтения. ${errorMessage(err)}`);
+          }
+        }
+        if (active) setData({ book, chapters, chapter });
       })
       .catch((err) => {
         if (active) setError(errorMessage(err));
@@ -33,7 +47,7 @@ export default function Reader() {
     return () => {
       active = false;
     };
-  }, [bookId, chapterId]);
+  }, [bookId, chapterId, user, sessionLoading]);
 
   if (loading) return <Loading>Открываем главу…</Loading>;
   if (error)
@@ -50,6 +64,7 @@ export default function Reader() {
   return (
     <div className="reader-page">
       <BackLink to={`/books/${bookId}`}>{book.title}</BackLink>
+      <ErrorNotice>{progressError}</ErrorNotice>
       <div className="reader-layout">
         <aside className="reader-sidebar">
           <p className="eyebrow">ОГЛАВЛЕНИЕ</p>

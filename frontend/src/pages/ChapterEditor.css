@@ -1,0 +1,42 @@
+/* Строка с полями номера и названия главы в редакторе. */
+.chapter-fields {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 20px;
+}
+/* Форма редактора одной главы с полями номера, названия и текста. */
+.chapter-form {
+  max-width: 980px;
+}
+/* Поле .writing-area для текста главы внутри группы .field с подписью и подсказкой. */
+.field .writing-area {
+  font: 1.125rem/1.9 var(--serif);
+  padding: 25px;
+  min-height: 470px;
+}
+/* Нижняя строка формы главы с пояснением и кнопкой сохранения. */
+.form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+@media (max-width: 540px) {
+  .chapter-fields {
+    grid-template-columns: 70px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .chapter-fields input {
+    padding: 12px 9px;
+  }
+  .field .writing-area {
+    padding: 15px;
+    min-height: 420px;
+  }
+  .form-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+}
